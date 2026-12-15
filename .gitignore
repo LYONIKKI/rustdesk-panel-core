@@ -1,0 +1,16 @@
+# Variables de entorno y secretos
+.env
+*.env
+!.env.example
+
+# Binarios compilados de Go
+rustdesk-panel
+rustdesk_panel_bin
+*.exe
+*.test
+*.out
+
+# Archivos de editor / sistema
+.vscode/
+.DS_Store
+Thumbs.db

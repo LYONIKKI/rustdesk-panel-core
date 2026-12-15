@@ -1,0 +1,85 @@
+{{ template "layouts/header" . }}
+{{ template "layouts/sidebar" . }}
+
+<main class="flex-1 flex flex-col overflow-hidden">
+    <!-- Topbar -->
+    <header class="h-16 bg-slate-900/80 border-b border-slate-800 px-8 flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-semibold text-white">Directorio de Estaciones Remotas</h2>
+            <p class="text-xs text-slate-400">Gestión centralizada de IDs de soporte técnico</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="copiarClaveServidor()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-slate-300 flex items-center gap-2 transition">
+                <i class="fas fa-key text-amber-400"></i>
+                <span>Copiar Key Pública</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido -->
+    <div class="flex-1 overflow-y-auto p-8">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-semibold text-slate-200 flex items-center gap-2">
+                    <i class="fas fa-laptop-medical text-blue-500"></i>
+                    <span>Equipos del Hospital</span>
+                </h3>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+                    Total: {{ len .Nodes }}
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 px-6">ID RustDesk</th>
+                            <th class="py-3.5 px-6">Área / Nombre PC</th>
+                            <th class="py-3.5 px-6">Dirección IP</th>
+                            <th class="py-3.5 px-6">Estado</th>
+                            <th class="py-3.5 px-6 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/70 text-sm">
+                        {{ if .Nodes }}
+                            {{ range .Nodes }}
+                            <tr class="hover:bg-slate-900/40 transition">
+                                <td class="py-4 px-6 font-mono font-bold text-blue-400">
+                                    {{ .ID }}
+                                </td>
+                                <td class="py-4 px-6 font-medium text-slate-200">
+                                    {{ .Hostname }}
+                                </td>
+                                <td class="py-4 px-6 text-slate-400 font-mono text-xs">
+                                    {{ .IpAddress }}
+                                </td>
+                                <td class="py-4 px-6">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                        {{ .Status }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6 text-right space-x-2">
+                                    <button onclick="copiarID('{{ .ID }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition shadow">
+                                        <i class="fas fa-copy mr-1"></i> Copiar ID
+                                    </button>
+                                </td>
+                            </tr>
+                            {{ end }}
+                        {{ else }}
+                            <tr>
+                                <td colspan="5" class="py-12 text-center text-slate-500">
+                                    <i class="fas fa-server text-3xl mb-3 text-slate-700 block"></i>
+                                    <p>Aún no hay equipos registrados en el directorio.</p>
+                                    <p class="text-xs mt-1">Haz clic en "Registrar Equipo" para agregar una estación.</p>
+                                </td>
+                            </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+{{ template "layouts/footer" . }}

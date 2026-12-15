@@ -1,0 +1,37 @@
+<aside style="background-color: #000000;" class="w-64 border-r border-gray-800 flex flex-col justify-between">
+    <div>
+        <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-black font-bold text-lg shadow-lg">
+                <i class="fas fa-desktop"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base tracking-wide text-white">RUSTDESK UEI</h1>
+                <p class="text-xs text-gray-400">Soporte Hospitalario</p>
+            </div>
+        </div>
+
+        <nav class="p-4 space-y-2">
+            <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ if eq .ActiveMenu "equipos" }}bg-yellow-500/20 text-yellow-400 border border-yellow-500/40{{ else }}text-gray-300 hover:bg-gray-900{{ end }} font-medium transition">
+                <i class="fas fa-network-wired w-5"></i>
+                <span>Equipos Registrados</span>
+            </a>
+            <a href="/escucha" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ if eq .ActiveMenu "escucha" }}bg-green-500/20 text-green-400 border border-green-500/40{{ else }}text-gray-300 hover:bg-gray-900{{ end }} font-medium transition">
+                <i class="fas fa-satellite-dish w-5"></i>
+                <span>Escucha en Vivo</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="p-4 border-t border-gray-800 text-xs text-gray-500">
+        <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            <span class="text-gray-300 font-medium">Servidor: 172.16.10.240</span>
+        </div>
+        <p>Docker Relay: Activo (21116)</p>
+    </div>
+
+    <a href="/logout" class="mt-3 flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/50 text-xs font-medium transition">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Cerrar Sesión</span>
+    </a>
+</aside>
