@@ -17,6 +17,9 @@ func NewEquiposController(db *sql.DB) *EquiposController {
 }
 
 func (ec *EquiposController) VistaEquipos(c *fiber.Ctx) error {
+	rol, _ := c.Locals("rol").(string)
+	nombre, _ := c.Locals("nombre").(string)
+
 	rows, err := ec.DB.Query(`
 		SELECT id, hostname, COALESCE(ip_address, ''), COALESCE(status, 'Activo'), COALESCE(TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI:SS'), '')
 		FROM rustdesk_nodes
@@ -26,6 +29,8 @@ func (ec *EquiposController) VistaEquipos(c *fiber.Ctx) error {
 		return c.Render("equipos", fiber.Map{
 			"ActiveMenu": "equipos",
 			"Nodes":      []models.Node{},
+			"Rol":        rol,
+			"Nombre":     nombre,
 		})
 	}
 	defer rows.Close()
@@ -45,6 +50,8 @@ func (ec *EquiposController) VistaEquipos(c *fiber.Ctx) error {
 	return c.Render("equipos", fiber.Map{
 		"ActiveMenu": "equipos",
 		"Nodes":      nodes,
+		"Rol":        rol,
+		"Nombre":     nombre,
 	})
 }
 

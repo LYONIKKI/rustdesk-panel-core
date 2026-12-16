@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI Sistemas | Opciones de Soporte</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen flex">
+
+    {{ template "layouts/sidebar" . }}
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Topbar -->
+        <header class="h-16 border-b border-gray-800 px-8 flex flex-wrap justify-between items-center gap-3 shrink-0" style="background-color: #090d16;">
+            <div>
+                <h1 class="text-lg font-bold text-white">Opciones y Sistemas de Soporte</h1>
+                <p class="text-xs text-gray-400">Catálogo único en PostgreSQL (soporte_categorias)</p>
+            </div>
+            <button onclick="abrirModalCategoria()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow cursor-pointer">
+                <i class="fas fa-plus"></i>
+                <span>Nueva Opción / Sistema</span>
+            </button>
+        </header>
+
+        <!-- Contenido -->
+        <main class="p-6 flex-1 overflow-y-auto space-y-4">
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden">
+                <div class="p-4 border-b border-gray-800 flex flex-wrap gap-3 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fas fa-tags text-purple-400"></i>
+                            <span>Catálogo Registrado</span>
+                        </h3>
+                        <span id="badge-total-cat" class="text-[10px] font-bold bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded-full font-mono">
+                            Total: 0
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="filtro-tipo-cat" onchange="renderizarCategorias()" class="px-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-purple-500">
+                            <option value="TODOS">Todos los tipos</option>
+                            <option value="SISTEMA">Sistemas (SisGalenPlus, Cero Papel...)</option>
+                            <option value="SOPORTE">Soporte Técnico</option>
+                            <option value="INSTALACION_SISTEMA">Instalación de Sistemas</option>
+                        </select>
+                        <div class="relative flex-1 sm:w-64">
+                            <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                            <input type="text" id="buscar-cat" oninput="renderizarCategorias()" placeholder="Buscar opción..." class="w-full pl-8 pr-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 border-b border-gray-800 font-bold uppercase tracking-wider text-[10px]">
+                                <th class="p-3">Tipo</th>
+                                <th class="p-3">Nombre</th>
+                                <th class="p-3">Descripción</th>
+                                <th class="p-3 text-center">Prioridad</th>
+                                <th class="p-3 text-center">Estado</th>
+                                <th class="p-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-categorias-body" class="divide-y divide-gray-800">
+                            <tr>
+                                <td colspan="6" class="p-8 text-center text-gray-500">Cargando catálogo...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer style="background-color: #090d16;" class="text-gray-400 text-center py-3 text-xs border-t border-gray-800 mt-auto">
+            Desarrollado por: <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | TODOS LOS DERECHOS RESERVADOS | CIP <span class="text-gray-200 font-mono">381913</span>
+        </footer>
+    </div>
+
+    <!-- Modal Crear / Editar Opción -->
+    <div id="modal-categoria" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+        <div style="background-color: #0d1320;" class="border border-gray-700 rounded-xl w-full max-w-md p-6 shadow-2xl text-xs">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-4">
+                <h3 id="titulo-modal-cat" class="text-sm font-bold text-white">
+                    <i class="fas fa-tag text-purple-400 mr-2"></i>Nueva Opción de Soporte
+                </h3>
+                <button onclick="cerrarModalCategoria()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-categoria" onsubmit="guardarCategoria(event)" class="space-y-4">
+                <input type="hidden" id="cat-id">
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Tipo de Opción *</label>
+                    <select id="cat-tipo" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500">
+                        <option value="SISTEMA">Sistema (SisGalenPlus, Cero Papel, SIGA, Infinit...)</option>
+                        <option value="SOPORTE">Soporte Técnico (Red, Impresoras, Programas...)</option>
+                        <option value="INSTALACION_SISTEMA">Instalación de Sistemas</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nombre *</label>
+                    <input type="text" id="cat-nombre" required placeholder="Ej. SisGalenPlus - Caja / Admisión" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Descripción</label>
+                    <textarea id="cat-descripcion" rows="2" placeholder="Detalle breve de qué incidencias cubre..." class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Prioridad por Defecto</label>
+                        <select id="cat-prioridad" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500">
+                            <option value="ALTA">ALTA</option>
+                            <option value="MEDIA" selected>MEDIA</option>
+                            <option value="BAJA">BAJA</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-gray-200">
+                            <input type="checkbox" id="cat-activo" checked class="w-4 h-4 accent-purple-500">
+                            <span>Activo</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="cerrarModalCategoria()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-semibold cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg cursor-pointer">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/categorias.js"></script>
+</body>
+</html>

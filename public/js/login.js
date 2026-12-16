@@ -20,7 +20,7 @@ async function iniciarSesion(e) {
             background: '#111827',
             color: '#f9fafb'
         }).then(() => {
-            window.location.href = '/';
+            window.location.href = data.redirect || '/equipos';
         });
     } else {
         Swal.fire({

@@ -1,37 +1,75 @@
-<aside style="background-color: #000000;" class="w-64 border-r border-gray-800 flex flex-col justify-between">
+<aside style="background-color: #000000; min-width: 16rem; max-width: 16rem;" class="w-64 text-gray-300 flex flex-col min-h-screen border-r border-neutral-800 select-none flex-shrink-0">
     <div>
-        <div class="p-6 border-b border-gray-800 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-black font-bold text-lg shadow-lg">
+        <div class="p-4 bg-black flex items-center border-b border-neutral-800">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-black font-bold text-lg shadow-lg mr-3 flex-shrink-0">
                 <i class="fas fa-desktop"></i>
             </div>
-            <div>
-                <h1 class="font-bold text-base tracking-wide text-white">RUSTDESK UEI</h1>
-                <p class="text-xs text-gray-400">Soporte Hospitalario</p>
+            <div class="min-w-0">
+                <h2 class="text-white font-bold text-sm tracking-wide leading-tight truncate">RUSTDESK UEI</h2>
+                <p class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase truncate">
+                    {{ if .Rol }}{{ .Rol }}{{ else }}SOPORTE HOSPITALARIO{{ end }}
+                </p>
             </div>
         </div>
 
-        <nav class="p-4 space-y-2">
-            <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ if eq .ActiveMenu "equipos" }}bg-yellow-500/20 text-yellow-400 border border-yellow-500/40{{ else }}text-gray-300 hover:bg-gray-900{{ end }} font-medium transition">
-                <i class="fas fa-network-wired w-5"></i>
-                <span>Equipos Registrados</span>
-            </a>
-            <a href="/escucha" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ if eq .ActiveMenu "escucha" }}bg-green-500/20 text-green-400 border border-green-500/40{{ else }}text-gray-300 hover:bg-gray-900{{ end }} font-medium transition">
-                <i class="fas fa-satellite-dish w-5"></i>
-                <span>Escucha en Vivo</span>
-            </a>
+        <nav class="p-3 space-y-3 overflow-y-auto">
+            <!-- SECCIÓN 1: SOPORTE (Panel de Soporte + Seguimiento de Estado) -->
+            {{ if or (eq .Rol "SOPORTE") (eq .Rol "ADMIN") (eq .Rol "SUPERADMIN") }}
+            <div class="space-y-1">
+                <p class="px-3 pb-1 text-[10px] font-semibold text-blue-400 uppercase tracking-wider">Soporte</p>
+                <a href="/soporte" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "soporte" }}bg-blue-500/20 text-blue-300 border border-blue-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-headset"></i></span>
+                    <span class="truncate">Panel de Soporte</span>
+                </a>
+                <a href="/soporte/seguimiento" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "seguimiento" }}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-tasks"></i></span>
+                    <span class="truncate">Seguimiento</span>
+                </a>
+            </div>
+            {{ end }}
+
+            <!-- SECCIÓN 2: EQUIPOS Y ESCUCHA -->
+            <div class="pt-3 border-t border-neutral-800 space-y-1">
+                <p class="px-3 pb-1 text-[10px] font-semibold text-yellow-400 uppercase tracking-wider">Equipos y Escucha</p>
+                <a href="/equipos" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "equipos" }}bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-network-wired"></i></span>
+                    <span class="truncate">Equipos Registrados</span>
+                </a>
+                <a href="/escucha" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "escucha" }}bg-green-500/20 text-green-300 border border-green-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-satellite-dish"></i></span>
+                    <span class="truncate">Escucha en Vivo</span>
+                </a>
+            </div>
+
+            <!-- SECCIÓN 3: ADMINISTRACIÓN -->
+            {{ if or (eq .Rol "SUPERADMIN") (eq .Rol "ADMIN") }}
+            <div class="pt-3 border-t border-neutral-800 space-y-1">
+                <p class="px-3 pb-1 text-[10px] font-semibold text-purple-400 uppercase tracking-wider">Administración</p>
+                <a href="/categorias" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "categorias" }}bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-tags"></i></span>
+                    <span class="truncate">Opciones de Soporte</span>
+                </a>
+                <a href="/usuarios" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ if eq .ActiveMenu "usuarios" }}bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold{{ else }}text-gray-300 hover:bg-neutral-900{{ end }}">
+                    <span class="w-5 text-center flex-shrink-0"><i class="fas fa-users-cog"></i></span>
+                    <span class="truncate">Usuarios y Asignación</span>
+                </a>
+            </div>
+            {{ end }}
         </nav>
     </div>
 
-    <div class="p-4 border-t border-gray-800 text-xs text-gray-500">
-        <div class="flex items-center gap-2 mb-1">
-            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span class="text-gray-300 font-medium">Servidor: 172.16.10.240</span>
+    <div class="mt-auto p-3 bg-black border-t border-neutral-800 text-xs">
+        <div class="px-1 mb-2.5 text-[11px] text-gray-400 space-y-0.5">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0"></span>
+                <span class="text-gray-200 font-medium truncate">Servidor: 172.16.10.240</span>
+            </div>
+            <p class="text-[10px] text-gray-500 pl-4">Docker Relay: Activo (21116)</p>
         </div>
-        <p>Docker Relay: Activo (21116)</p>
-    </div>
 
-    <a href="/logout" class="mt-3 flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/50 text-xs font-medium transition">
+        <a href="/logout" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/50 text-xs font-medium transition">
             <i class="fas fa-sign-out-alt"></i>
             <span>Cerrar Sesión</span>
-    </a>
+        </a>
+    </div>
 </aside>

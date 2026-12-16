@@ -21,8 +21,12 @@ func NewEscuchaController(pg *sql.DB, dbPath string) *EscuchaController {
 }
 
 func (es *EscuchaController) VistaEscucha(c *fiber.Ctx) error {
+	rol, _ := c.Locals("rol").(string)
+	nombre, _ := c.Locals("nombre").(string)
 	return c.Render("escucha", fiber.Map{
 		"ActiveMenu": "escucha",
+		"Rol":        rol,
+		"Nombre":     nombre,
 	})
 }
 

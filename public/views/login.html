@@ -8,42 +8,53 @@
     <link rel="stylesheet" href="/public/css/all.min.css">
     <script src="/public/js/sweetalert2.all.min.js"></script>
 </head>
-<body class="bg-gray-950 text-gray-100 font-sans antialiased flex items-center justify-center min-h-screen px-4" style="background-color: #05080f;">
-    <div style="background-color: #090d16;" class="w-full max-w-md border border-gray-800 rounded-2xl p-8 shadow-2xl">
-        <div class="flex flex-col items-center text-center mb-7">
-            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-black text-2xl font-bold shadow-lg mb-3">
-                <i class="fas fa-shield-alt"></i>
-            </div>
-            <h1 class="text-xl font-bold tracking-wide text-white">RUSTDESK UEI</h1>
-            <p class="text-xs text-gray-400 mt-1">Acceso Restringido · Soporte Hospitalario</p>
-        </div>
-
-        <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-4">
-            <div>
-                <label class="block text-xs text-gray-400 mb-1.5">Usuario</label>
-                <div class="relative">
-                    <i class="fas fa-user absolute left-3.5 top-3 text-gray-500 text-xs"></i>
-                    <input type="text" id="login-user" required autocomplete="username" placeholder="Ej. avega" class="w-full pl-9 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-yellow-500">
+<body class="bg-gray-950 text-gray-100 font-sans antialiased flex flex-col justify-between min-h-screen px-4" style="background-color: #05080f;">
+    <div class="flex-1 flex items-center justify-center py-8">
+        <div style="background-color: #090d16;" class="w-full max-w-md border border-gray-800 rounded-2xl p-8 shadow-2xl">
+            <div class="flex flex-col items-center text-center mb-7">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-black text-2xl font-bold shadow-lg mb-3">
+                    <i class="fas fa-shield-alt"></i>
                 </div>
+                <h1 class="text-xl font-bold tracking-wide text-white">RUSTDESK UEI</h1>
+                <p class="text-xs text-gray-400 mt-1">Acceso Restringido · Soporte Hospitalario</p>
             </div>
 
-            <div>
-                <label class="block text-xs text-gray-400 mb-1.5">Contraseña</label>
-                <div class="relative">
-                    <i class="fas fa-lock absolute left-3.5 top-3 text-gray-500 text-xs"></i>
-                    <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-9 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-yellow-500">
+            <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">Usuario</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3.5 top-3 text-gray-500 text-xs"></i>
+                        <input type="text" id="login-user" required autocomplete="username" placeholder="Ej. avega" class="w-full pl-9 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-yellow-500">
+                    </div>
                 </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">Contraseña</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3.5 top-3 text-gray-500 text-xs"></i>
+                        <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-9 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-yellow-500">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 mt-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-bold rounded-lg text-sm transition shadow-lg">
+                    <i class="fas fa-sign-in-alt mr-1.5"></i> Ingresar al Panel
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-gray-800 text-center text-xs text-gray-500">
+                Servidor: 172.16.10.240 · PostgreSQL (uei_sistemas)
             </div>
-
-            <button type="submit" class="w-full py-2.5 mt-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-bold rounded-lg text-sm transition shadow-lg">
-                <i class="fas fa-sign-in-alt mr-1.5"></i> Ingresar al Panel
-            </button>
-        </form>
-
-        <div class="mt-6 pt-4 border-t border-gray-800 text-center text-xs text-gray-500">
-            Servidor: 172.16.10.240 · PostgreSQL (uei_sistemas)
         </div>
     </div>
+
+    <footer style="background-color: #090d16;" class="border-t border-gray-800 px-6 py-3 text-center text-xs text-gray-400 -mx-4">
+        <p class="font-medium text-gray-300">
+            Desarrollado por <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> &nbsp;|&nbsp; TODOS LOS DERECHOS RESERVADOS &nbsp;|&nbsp; CIP <span class="font-mono text-gray-200">381913</span>
+        </p>
+        <p class="mt-0.5 text-gray-500">
+            Unidad de Estadística e Informática — Data Center · Hospital Regional Daniel Alcides Carrión · © 2026
+        </p>
+    </footer>
 
     <script src="/public/js/login.js"></script>
 </body>

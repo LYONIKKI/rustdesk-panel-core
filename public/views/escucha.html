@@ -1,104 +1,122 @@
-{{ template "layouts/header" . }}
-{{ template "layouts/sidebar" . }}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI Sistemas | Escucha en Vivo</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen flex">
 
-<main class="flex-1 flex flex-col overflow-hidden bg-gray-900">
-    <header class="h-16 border-b border-gray-800 px-8 flex items-center justify-between" style="background-color: #090d16;">
-        <div>
-            <h2 class="text-lg font-semibold text-white">Escucha en Vivo (Docker RustDesk)</h2>
-            <p class="text-xs text-gray-400">Equipos detectados automáticamente desde db_v2.sqlite3</p>
-        </div>
-        <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-900/40 border border-green-700 text-xs text-green-300">
+    {{ template "layouts/sidebar" . }}
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-16 border-b border-gray-800 px-8 flex flex-wrap justify-between items-center gap-3 shrink-0" style="background-color: #090d16;">
+            <div>
+                <h1 class="text-lg font-bold text-white">Escucha en Vivo (Docker RustDesk)</h1>
+                <p class="text-xs text-gray-400">Equipos detectados automáticamente desde db_v2.sqlite3</p>
+            </div>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-950/60 border border-green-700/60 text-xs font-semibold text-green-300">
                 <span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
                 Escuchando cada 5s
             </span>
-        </div>
-    </header>
+        </header>
 
-    <div class="flex-1 overflow-y-auto p-8">
-        <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden">
-            <div class="p-5 border-b border-gray-800 flex flex-wrap gap-4 justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <h3 class="font-semibold text-gray-200 flex items-center gap-2">
-                        <i class="fas fa-radar text-green-400"></i>
-                        <span>Nodos Detectados por el Servidor</span>
-                    </h3>
-                    <span id="contador-peers" class="text-xs px-3 py-1 rounded-full bg-gray-800 text-gray-300 font-mono">
-                        Detectados: 0
-                    </span>
+        <main class="p-6 flex-1 overflow-y-auto space-y-4">
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden">
+                <div class="p-4 border-b border-gray-800 flex flex-wrap gap-3 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fas fa-radar text-green-400"></i>
+                            <span>Nodos Detectados por el Servidor</span>
+                        </h3>
+                        <span id="contador-peers" class="text-[10px] font-bold bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded-full font-mono">
+                            Detectados: 0
+                        </span>
+                    </div>
+
+                    <div class="relative w-full sm:w-72">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                        <input type="text" id="buscar-peer" oninput="filtrarPeers()" placeholder="Buscar por ID, hostname o SO..." class="w-full pl-8 pr-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-green-500">
+                    </div>
                 </div>
 
-                <!-- Buscador -->
-                <div class="relative w-full sm:w-72">
-                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
-                    <input type="text" id="buscar-peer" oninput="filtrarPeers()" placeholder="Buscar por ID, hostname o SO..." class="w-full pl-8 pr-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-green-500">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 border-b border-gray-800 font-bold uppercase tracking-wider text-[10px]">
+                                <th class="p-3">Estado</th>
+                                <th class="p-3">ID RustDesk</th>
+                                <th class="p-3">Hostname Windows</th>
+                                <th class="p-3">Usuario / SO</th>
+                                <th class="p-3 text-right">Registrar en BD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-peers" class="divide-y divide-gray-800">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-gray-500">Cargando nodos detectados...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="paginador-peers" class="p-4 bg-gray-900/70 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+                    <span id="info-paginacion-peers" class="font-medium">Mostrando 0 de 0</span>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-prev-peers" onclick="cambiarPaginaPeers(-1)" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 disabled:opacity-40 transition cursor-pointer">
+                            <i class="fas fa-chevron-left mr-1"></i> Anterior
+                        </button>
+                        <span id="pagina-actual-peers" class="px-2 font-mono text-gray-200">1 / 1</span>
+                        <button id="btn-next-peers" onclick="cambiarPaginaPeers(1)" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 disabled:opacity-40 transition cursor-pointer">
+                            Siguiente <i class="fas fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
+        </main>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-900 text-gray-400 text-xs uppercase tracking-wider border-b border-gray-800">
-                            <th class="py-3.5 px-6">Estado</th>
-                            <th class="py-3.5 px-6">ID RustDesk</th>
-                            <th class="py-3.5 px-6">Hostname Windows</th>
-                            <th class="py-3.5 px-6">Usuario / SO</th>
-                            <th class="py-3.5 px-6 text-right">Registrar en BD</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-peers" class="divide-y divide-gray-800 text-sm">
-                        <tr>
-                            <td colspan="5" class="py-10 text-center text-gray-500">Cargando nodos detectados...</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <footer style="background-color: #090d16;" class="text-gray-400 text-center py-3 text-xs border-t border-gray-800 mt-auto">
+            Desarrollado por: <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | TODOS LOS DERECHOS RESERVADOS | CIP <span class="text-gray-200 font-mono">381913</span>
+        </footer>
+    </div>
+
+    <div id="modal-asignar" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+        <div style="background-color: #0d1320;" class="border border-gray-700 rounded-xl w-full max-w-md p-6 shadow-2xl text-xs">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-4">
+                <h3 class="text-sm font-bold text-white"><i class="fas fa-check-circle text-green-400 mr-2"></i>Asignar Equipo a PostgreSQL</h3>
+                <button onclick="cerrarModalAsignar()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
-
-            <!-- Paginador -->
-            <div id="paginador-peers" class="px-6 py-3.5 bg-gray-900/70 border-t border-gray-800 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400">
-                <span id="info-paginacion-peers">Mostrando 0 de 0</span>
-                <div class="flex items-center gap-2">
-                    <button id="btn-prev-peers" onclick="cambiarPaginaPeers(-1)" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 disabled:opacity-40 transition">
-                        <i class="fas fa-chevron-left mr-1"></i> Anterior
-                    </button>
-                    <span id="pagina-actual-peers" class="px-2 font-mono text-gray-200">1 / 1</span>
-                    <button id="btn-next-peers" onclick="cambiarPaginaPeers(1)" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 disabled:opacity-40 transition">
-                        Siguiente <i class="fas fa-chevron-right ml-1"></i>
-                    </button>
+            <form onsubmit="confirmarAsignacion(event)" class="space-y-4">
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">ID Detectado</label>
+                    <input type="text" id="asig-id" readonly class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-green-400 font-mono font-bold">
                 </div>
-            </div>
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Área / Nombre Descriptivo *</label>
+                    <input type="text" id="asig-hostname" required placeholder="Ej. Laboratorio - Toma de Muestras" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">IP Local (Opcional)</label>
+                    <input type="text" id="asig-ip" placeholder="Ej. 172.16.10.25" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-green-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="cerrarModalAsignar()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-semibold cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-bold rounded-lg cursor-pointer">Guardar en Directorio</button>
+                </div>
+            </form>
         </div>
     </div>
-</main>
 
-<!-- Modal Rápido para Asignar Área al Equipo Detectado -->
-<div id="modal-asignar" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50">
-    <div style="background-color: #0d1320;" class="border border-gray-700 rounded-xl w-full max-w-md p-6 shadow-2xl">
-        <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-4">
-            <h3 class="text-base font-bold text-white"><i class="fas fa-check-circle text-green-400 mr-2"></i>Asignar Equipo a PostgreSQL</h3>
-            <button onclick="cerrarModalAsignar()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
-        </div>
-        <form onsubmit="confirmarAsignacion(event)" class="space-y-4">
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">ID Detectado</label>
-                <input type="text" id="asig-id" readonly class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-green-400 font-mono">
-            </div>
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">Área / Nombre Descriptivo *</label>
-                <input type="text" id="asig-hostname" required placeholder="Ej. Laboratorio - Toma de Muestras" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-green-500">
-            </div>
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">IP Local (Opcional)</label>
-                <input type="text" id="asig-ip" placeholder="Ej. 172.16.10.25" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-green-500">
-            </div>
-            <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
-                <button type="button" onclick="cerrarModalAsignar()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs">Cancelar</button>
-                <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-lg text-xs">Guardar en Directorio</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script src="/public/js/escucha.js"></script>
+    <script src="/public/js/escucha.js"></script>
+    <script src="/public/js/dashboard.js"></script>
 </body>
 </html>
+```
+
+<ElicitationsGroup message="¿Cómo deseas continuar?">
+  <Elicitation label="Aún se ve claro" query="Apliqué el cambio en escucha.html pero sigo viendo el fondo claro, ¿qué debo revisar?"/>
+  <Elicitation label="Pasar a categorías" query="Ya quedó escucha.html en tema oscuro, continuemos con el siguiente archivo para categorías de soporte."/>
+  <Elicitation label="Revisar public/js/escucha.js" query="Revisa cómo renderiza la tabla public/js/escucha.js para que combine bien con el tema oscuro."/>
+</ElicitationsGroup>

@@ -39,6 +39,7 @@ func main() {
 		appState.DB,
 		getEnv("RUSTDESK_DB_PATH", "/home/user/rustdesk-server/data/db_v2.sqlite3"),
 	)
+	adminSoporteCtrl := controllers.NewAdminSoporteController(appState.DB)
 
 	// Rutas públicas de autenticación
 	app.Get("/login", authCtrl.VistaLogin)
@@ -47,15 +48,33 @@ func main() {
 
 	// Rutas protegidas por sesión
 	protected := app.Group("/", authCtrl.MiddlewareRequerirLogin)
-	protected.Get("/", equiposCtrl.VistaEquipos)
+	protected.Get("/equipos", equiposCtrl.VistaEquipos)
 	protected.Get("/escucha", escuchaCtrl.VistaEscucha)
+
+	// Vistas de administración (SUPERADMIN y ADMIN)
+	adminViews := protected.Group("/", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))
+	adminViews.Get("/categorias", adminSoporteCtrl.VistaCategorias)
+	adminViews.Get("/usuarios", adminSoporteCtrl.VistaUsuarios)
 
 	// API protegida por sesión
 	api := app.Group("/api", authCtrl.MiddlewareRequerirLogin)
 	api.Post("/equipos", equiposCtrl.CrearEquipo)
 	api.Put("/equipos/:id", equiposCtrl.EditarEquipo)
-	api.Delete("/equipos/:id", equiposCtrl.EliminarEquipo)
+	api.Delete("/equipos/:id", authCtrl.MiddlewareRol("SUPERADMIN"), equiposCtrl.EliminarEquipo)
 	api.Get("/escucha/peers", escuchaCtrl.ListarDetectados)
+
+	// API de administración de categorías, usuarios y asignaciones
+	adminAPI := api.Group("/admin", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))
+	adminAPI.Get("/categorias", adminSoporteCtrl.ListarCategorias)
+	adminAPI.Post("/categorias", adminSoporteCtrl.CrearCategoria)
+	adminAPI.Put("/categorias/:id", adminSoporteCtrl.EditarCategoria)
+	adminAPI.Delete("/categorias/:id", adminSoporteCtrl.EliminarCategoria)
+
+	adminAPI.Get("/usuarios", adminSoporteCtrl.ListarUsuarios)
+	adminAPI.Post("/usuarios", adminSoporteCtrl.CrearUsuario)
+	adminAPI.Put("/usuarios/:id", adminSoporteCtrl.EditarUsuario)
+	adminAPI.Delete("/usuarios/:id", adminSoporteCtrl.EliminarUsuario)
+	adminAPI.Put("/usuarios/:id/asignaciones", adminSoporteCtrl.GuardarAsignacionesUsuario)
 
 	port := getEnv("PORT", "3011")
 	log.Printf("🚀 Servidor RustDesk Panel corriendo en el puerto %s...", port)

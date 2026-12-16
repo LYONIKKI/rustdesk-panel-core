@@ -84,33 +84,74 @@ function cerrarModal(modalId) {
     document.getElementById(modalId).classList.add('hidden');
 }
 
+async function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(texto);
+        return;
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = texto;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    if (!ok) {
+        throw new Error('No se pudo copiar al portapapeles');
+    }
+}
+
 function copiarID(id) {
-    navigator.clipboard.writeText(id).then(() => {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: `ID ${id} copiado`,
-            showConfirmButton: false,
-            timer: 1800,
-            background: '#111827',
-            color: '#f9fafb'
+    copiarAlPortapapeles(id)
+        .then(() => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `ID ${id} copiado`,
+                showConfirmButton: false,
+                timer: 1800,
+                background: '#111827',
+                color: '#f9fafb'
+            });
+        })
+        .catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al copiar',
+                text: 'No se pudo copiar el ID automáticamente.',
+                background: '#111827',
+                color: '#f9fafb'
+            });
         });
-    });
 }
 
 function copiarClaveServidor() {
     const key = "MgHErcR8g1dxwZmtjf5Mh8MIDl28q9vOM8Di2s8jyRE=";
-    navigator.clipboard.writeText(key).then(() => {
-        Swal.fire({
-            icon: 'info',
-            title: 'Key Pública Copiada',
-            text: 'Lista para pegar en Configuración -> Red de cualquier cliente RustDesk.',
-            background: '#111827',
-            color: '#f9fafb',
-            confirmButtonColor: '#d97706'
+    copiarAlPortapapeles(key)
+        .then(() => {
+            Swal.fire({
+                icon: 'info',
+                title: 'Key Pública Copiada',
+                text: 'Lista para pegar en Configuración -> Red de cualquier cliente RustDesk.',
+                background: '#111827',
+                color: '#f9fafb',
+                confirmButtonColor: '#d97706'
+            });
+        })
+        .catch(() => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al copiar',
+                text: 'No se pudo copiar la Key Pública automáticamente.',
+                background: '#111827',
+                color: '#f9fafb'
+            });
         });
-    });
 }
 
 async function guardarEquipo(e) {

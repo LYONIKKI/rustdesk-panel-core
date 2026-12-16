@@ -108,3 +108,38 @@ VALUES
 	('Instalación / Actualización de Software', 'Instalación de programas, drivers, ofimática o actualizaciones', 'MEDIA', true),
 	('Otros / Soporte General', 'Otras incidencias o consultas técnicas del área', 'BAJA', true)
 ON CONFLICT (nombre) DO NOTHING;
+
+-- 1. Catálogo de opciones / sistemas / tipos de soporte
+CREATE TABLE IF NOT EXISTS soporte_opciones (
+    id SERIAL PRIMARY KEY,
+    tipo_opcion VARCHAR(30) NOT NULL DEFAULT 'SOPORTE', -- SISTEMA | SOPORTE | INSTALACION_SISTEMA
+    nombre VARCHAR(120) NOT NULL UNIQUE,
+    descripcion TEXT DEFAULT '',
+    prioridad_defecto VARCHAR(20) DEFAULT 'MEDIA',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Tabla pivote de asignación: qué opción/sistema atiende cada usuario
+CREATE TABLE IF NOT EXISTS soporte_asignaciones (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    opcion_id INTEGER NOT NULL REFERENCES soporte_opciones(id) ON DELETE CASCADE,
+    notificar_tg BOOLEAN NOT NULL DEFAULT TRUE,
+    notificar_correo BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, opcion_id)
+);
+
+ALTER TABLE public.rustdesk_users
+	ADD COLUMN IF NOT EXISTS dni varchar(15) NULL,
+	ADD COLUMN IF NOT EXISTS celular varchar(20) NULL;
+
+-- Agregar tipo_opcion a soporte_categorias (SISTEMA | SOPORTE | INSTALACION_SISTEMA)
+ALTER TABLE public.soporte_categorias
+	ADD COLUMN IF NOT EXISTS tipo_opcion varchar(30) DEFAULT 'SOPORTE'::character varying NOT NULL;
+
+-- Agregar flags de notificación por asignación
+ALTER TABLE public.soporte_asignaciones
+	ADD COLUMN IF NOT EXISTS notificar_tg bool DEFAULT true NOT NULL,
+	ADD COLUMN IF NOT EXISTS notificar_correo bool DEFAULT true NOT NULL;
