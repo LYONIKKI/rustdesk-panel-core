@@ -5,6 +5,7 @@ import (
 	"os"
 	"rustdesk_panel/src/config"
 	"rustdesk_panel/src/controllers"
+	"rustdesk_panel/src/services"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/template/html/v2"
@@ -33,6 +34,8 @@ func main() {
 
 	app.Static("/public", "./public")
 
+	notificador := services.NewNotificador(appState.DB)
+
 	authCtrl := controllers.NewAuthController(appState.DB)
 	equiposCtrl := controllers.NewEquiposController(appState.DB)
 	escuchaCtrl := controllers.NewEscuchaController(
@@ -40,9 +43,19 @@ func main() {
 		getEnv("RUSTDESK_DB_PATH", "/home/user/rustdesk-server/data/db_v2.sqlite3"),
 	)
 	adminSoporteCtrl := controllers.NewAdminSoporteController(appState.DB)
+	soporteCtrl := controllers.NewSoporteController(appState.DB, notificador)
+
+	// Portal público principal (pantalla dividida: usuario + login soporte)
+	app.Get("/", soporteCtrl.VistaPortalPublico)
+	app.Get("/solicitar-soporte", soporteCtrl.VistaSolicitarSoporte)
+	app.Get("/api/public/categorias", soporteCtrl.ListarCategoriasPublicas)
+	app.Post("/api/public/tickets", soporteCtrl.CrearTicket)
+	app.Get("/api/public/tickets/consultar/:codigo", soporteCtrl.ConsultarTicketPublico)
 
 	// Rutas públicas de autenticación
-	app.Get("/login", authCtrl.VistaLogin)
+	app.Get("/login", func(c *fiber.Ctx) error {
+		return c.Redirect("/", fiber.StatusFound)
+	})
 	app.Post("/api/login", authCtrl.Login)
 	app.Get("/logout", authCtrl.Logout)
 
@@ -50,6 +63,8 @@ func main() {
 	protected := app.Group("/", authCtrl.MiddlewareRequerirLogin)
 	protected.Get("/equipos", equiposCtrl.VistaEquipos)
 	protected.Get("/escucha", escuchaCtrl.VistaEscucha)
+	protected.Get("/soporte", soporteCtrl.VistaSoporte)
+	protected.Get("/soporte/seguimiento", soporteCtrl.VistaSeguimiento)
 
 	// Vistas de administración (SUPERADMIN y ADMIN)
 	adminViews := protected.Group("/", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))
@@ -62,6 +77,15 @@ func main() {
 	api.Put("/equipos/:id", equiposCtrl.EditarEquipo)
 	api.Delete("/equipos/:id", authCtrl.MiddlewareRol("SUPERADMIN"), equiposCtrl.EliminarEquipo)
 	api.Get("/escucha/peers", escuchaCtrl.ListarDetectados)
+
+	// API de soporte y seguimiento
+	soporteAPI := api.Group("/soporte")
+	soporteAPI.Get("/categorias", adminSoporteCtrl.ListarCategorias)
+	soporteAPI.Get("/tickets", soporteCtrl.ListarTickets)
+	soporteAPI.Post("/tickets", soporteCtrl.CrearTicket)
+	soporteAPI.Put("/tickets/:id/estado", soporteCtrl.ActualizarEstadoTicket)
+	soporteAPI.Get("/tickets/:id/historial", soporteCtrl.HistorialTicket)
+	soporteAPI.Post("/probar-envio", soporteCtrl.ProbarEnvio)
 
 	// API de administración de categorías, usuarios y asignaciones
 	adminAPI := api.Group("/admin", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))

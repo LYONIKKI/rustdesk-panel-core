@@ -54,6 +54,7 @@ type TicketSoporte struct {
 	CreatedAt         string `json:"created_at"`
 	AttendedAt        string `json:"attended_at"`
 	ClosedAt          string `json:"closed_at"`
+	SolicitanteWsp    string `json:"solicitante_wsp"`
 }
 
 type TicketHistorialItem struct {

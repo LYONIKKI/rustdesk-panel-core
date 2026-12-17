@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI Sistemas | Panel de Soporte</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen flex">
+
+    {{ template "layouts/sidebar" . }}
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Topbar -->
+        <header class="h-16 border-b border-gray-800 px-8 flex flex-wrap justify-between items-center gap-3 shrink-0" style="background-color: #090d16;">
+            <div>
+                <h1 class="text-lg font-bold text-white">Panel de Soporte Técnico</h1>
+                <p class="text-xs text-gray-400">Registro de tickets y alertas automáticas por Telegram y Gmail</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/soporte/seguimiento" class="px-3.5 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 rounded-lg text-xs font-semibold flex items-center gap-2 transition">
+                    <i class="fas fa-stream text-cyan-400"></i>
+                    <span>Ir a Seguimiento</span>
+                </a>
+                <button onclick="abrirModalNuevoTicket()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow cursor-pointer">
+                    <i class="fas fa-plus"></i>
+                    <span>Nuevo Ticket</span>
+                </button>
+                <!-- <button type="button" onclick="probarEnvioSimple()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Probar Envío</span>
+                </button> -->
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <main class="p-6 flex-1 overflow-y-auto space-y-4">
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden">
+                <div class="p-4 border-b border-gray-800 flex flex-wrap gap-3 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fas fa-ticket-alt text-cyan-400"></i>
+                            <span>Tickets Registrados</span>
+                        </h3>
+                        <span id="badge-total-tickets" class="text-[10px] font-bold bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded-full font-mono">
+                            Total: 0
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="filtro-estado-ticket" onchange="cargarTickets()" class="px-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="TODOS">Todos los estados</option>
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="EN_ATENCION">EN_ATENCION</option>
+                            <option value="RESUELTO">RESUELTO</option>
+                            <option value="CERRADO">CERRADO</option>
+                        </select>
+                        <div class="relative flex-1 sm:w-64">
+                            <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                            <input type="text" id="buscar-ticket" oninput="renderizarTickets()" placeholder="Buscar código, DNI, área, asunto..." class="w-full pl-8 pr-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 border-b border-gray-800 font-bold uppercase tracking-wider text-[10px]">
+                                <th class="p-3">Código / Fecha</th>
+                                <th class="p-3">Solicitante / Área</th>
+                                <th class="p-3">Sistema / Opción</th>
+                                <th class="p-3">Asunto / RustDesk</th>
+                                <th class="p-3 text-center">Prioridad</th>
+                                <th class="p-3 text-center">Estado</th>
+                                <th class="p-3">Responsable</th>
+                                <th class="p-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-tickets-body" class="divide-y divide-gray-800">
+                            <tr>
+                                <td colspan="8" class="p-8 text-center text-gray-500">Cargando tickets...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer style="background-color: #090d16;" class="text-gray-400 text-center py-3 text-xs border-t border-gray-800 mt-auto">
+            Desarrollado por: <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | TODOS LOS DERECHOS RESERVADOS | CIP <span class="text-gray-200 font-mono">381913</span>
+        </footer>
+    </div>
+
+    <!-- Modal Crear Ticket -->
+    <div id="modal-nuevo-ticket" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+        <div style="background-color: #0d1320;" class="border border-gray-700 rounded-xl w-full max-w-2xl p-6 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-4">
+                <h3 class="text-sm font-bold text-white">
+                    <i class="fas fa-ticket-alt text-cyan-400 mr-2"></i>Registrar Nuevo Ticket de Soporte
+                </h3>
+                <button onclick="cerrarModalNuevoTicket()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+
+            <form id="form-nuevo-ticket" onsubmit="crearTicket(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">DNI Solicitante *</label>
+                        <input type="text" id="tkt-dni" maxlength="15" required placeholder="Ej. 45678912" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nombre Solicitante</label>
+                        <input type="text" id="tkt-solicitante" placeholder="Ej. Lic. Ana Pérez" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Área / Servicio *</label>
+                        <input type="text" id="tkt-area" required placeholder="Ej. Caja, Admisión, Emergencia" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">WhatsApp</label>
+                        <input type="text" id="tkt-wsp" maxlength="15" placeholder="Ej. 935982675" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Sistema / Opción de Soporte *</label>
+                        <select id="tkt-categoria" required onchange="aplicarPrioridadDefecto()" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                            <option value="">Seleccione...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Prioridad</label>
+                        <select id="tkt-prioridad" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                            <option value="ALTA">ALTA</option>
+                            <option value="MEDIA" selected>MEDIA</option>
+                            <option value="BAJA">BAJA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">RustDesk ID (Opcional)</label>
+                        <input type="text" id="tkt-rustdesk-id" placeholder="Ej. 142589630" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Clave Temporal RustDesk</label>
+                        <input type="text" id="tkt-rustdesk-pass" placeholder="Ej. 8492" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Asunto *</label>
+                    <input type="text" id="tkt-asunto" required placeholder="Ej. Error de conexión o impresión en SisGalenPlus" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Descripción detallada *</label>
+                    <textarea id="tkt-descripcion" rows="3" required placeholder="Describe qué ocurre, mensaje de error o requerimiento..." class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="cerrarModalNuevoTicket()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-semibold cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg cursor-pointer">Registrar y Notificar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/soporte.js"></script>
+</body>
+</html>

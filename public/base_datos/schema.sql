@@ -143,3 +143,12 @@ ALTER TABLE public.soporte_categorias
 ALTER TABLE public.soporte_asignaciones
 	ADD COLUMN IF NOT EXISTS notificar_tg bool DEFAULT true NOT NULL,
 	ADD COLUMN IF NOT EXISTS notificar_correo bool DEFAULT true NOT NULL;
+
+ALTER TABLE public.soporte_tickets
+ADD COLUMN IF NOT EXISTS solicitante_wsp VARCHAR(20) DEFAULT '';
+
+ALTER TABLE public.soporte_tickets
+ADD COLUMN IF NOT EXISTS equipo_id INTEGER NULL,
+ADD COLUMN IF NOT EXISTS equipo_referencia VARCHAR(120) DEFAULT '',
+ADD COLUMN IF NOT EXISTS estado_equipo VARCHAR(40) DEFAULT '',
+ADD COLUMN IF NOT EXISTS recomendacion_soporte TEXT DEFAULT '';

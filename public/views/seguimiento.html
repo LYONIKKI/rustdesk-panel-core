@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI Sistemas | Seguimiento de Tickets</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen flex">
+
+    {{ template "layouts/sidebar" . }}
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Topbar -->
+        <header class="h-16 border-b border-gray-800 px-8 flex flex-wrap justify-between items-center gap-3 shrink-0" style="background-color: #090d16;">
+            <div>
+                <h1 class="text-lg font-bold text-white">Seguimiento y Atención de Tickets</h1>
+                <p class="text-xs text-gray-400">Actualiza estados, registra solución y revisa la bitácora</p>
+            </div>
+            <a href="/soporte" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span>Volver al Panel</span>
+            </a>
+        </header>
+
+        <!-- Contenido -->
+        <main class="p-6 flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Columna Izquierda: Lista de Tickets -->
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden lg:col-span-1 flex flex-col max-h-[75vh]">
+                <div class="p-3.5 border-b border-gray-800">
+                    <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide mb-2">Tickets Disponibles</h3>
+                    <input type="text" id="buscar-seg-ticket" oninput="renderListaSeguimiento()" placeholder="Filtrar por código, área o asunto..." class="w-full px-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div id="lista-tickets-seguimiento" class="divide-y divide-gray-800 overflow-y-auto flex-1">
+                    <div class="p-6 text-center text-xs text-gray-500">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Detalle, Cambio de Estado e Historial -->
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl p-5 lg:col-span-2 space-y-5">
+                <div id="panel-vacio-seg" class="py-16 text-center text-xs text-gray-500">
+                    Selecciona un ticket de la izquierda para gestionar su atención y ver su historial.
+                </div>
+
+                <div id="panel-detalle-seg" class="hidden space-y-5 text-xs">
+                    <div class="flex flex-wrap justify-between items-start gap-3 border-b border-gray-800 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="seg-codigo" class="text-base font-mono font-bold text-cyan-300"></span>
+                                <span id="seg-estado-badge"></span>
+                            </div>
+                            <h2 id="seg-asunto" class="text-sm font-bold text-white mt-1"></h2>
+                            <p id="seg-meta" class="text-[11px] text-gray-400 mt-0.5"></p>
+                        </div>
+                        <div class="text-right text-[11px] text-gray-400 font-mono">
+                            <div>Creado: <span id="seg-creado" class="text-gray-200"></span></div>
+                            <div>Responsable: <span id="seg-responsable" class="text-amber-300"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/80 border border-gray-800 rounded-lg p-3.5 space-y-1.5">
+                        <div class="text-[10px] font-bold uppercase text-gray-400">Descripción del Incidente</div>
+                        <p id="seg-descripcion" class="text-gray-200 whitespace-pre-line"></p>
+                        <p id="seg-rustdesk" class="text-[11px] font-mono text-cyan-300 pt-1"></p>
+                    </div>
+
+                    <form id="form-actualizar-estado" onsubmit="guardarActualizacionTicket(event)" class="bg-gray-900/60 border border-gray-800 rounded-lg p-4 space-y-3">
+                        <div class="text-xs font-bold text-white">Actualizar Estado / Registrar Avance</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nuevo Estado</label>
+                                <select id="seg-nuevo-estado" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                                    <option value="PENDIENTE">PENDIENTE</option>
+                                    <option value="EN_ATENCION">EN_ATENCION</option>
+                                    <option value="RESUELTO">RESUELTO</option>
+                                    <option value="CERRADO">CERRADO</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Detalle de Solución (si aplica)</label>
+                                <input type="text" id="seg-solucion" placeholder="Ej. Se reinició servicio y se verificó impresión" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nota para el Historial</label>
+                            <input type="text" id="seg-comentario" placeholder="Comentario breve del avance..." class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg cursor-pointer">
+                                Guardar Actualización
+                            </button>
+                        </div>
+                    </form>
+
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide mb-2.5">Historial del Ticket</h3>
+                        <div id="seg-historial-lista" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer style="background-color: #090d16;" class="text-gray-400 text-center py-3 text-xs border-t border-gray-800 mt-auto">
+            Desarrollado por: <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | TODOS LOS DERECHOS RESERVADOS | CIP <span class="text-gray-200 font-mono">381913</span>
+        </footer>
+    </div>
+
+    <script src="/public/js/seguimiento.js"></script>
+</body>
+</html>

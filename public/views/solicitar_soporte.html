@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Soporte | UEI Sistemas</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #voucher-ticket, #voucher-ticket * { visibility: visible; }
+            #voucher-ticket {
+                position: fixed;
+                left: 50%;
+                top: 16px;
+                transform: translateX(-50%);
+                width: 320px;
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px dashed #333333 !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-gray-100 font-sans antialiased min-h-screen flex flex-col justify-between p-4" style="background-color: #05080f;">
+
+    <main class="flex-1 flex items-center justify-center py-6">
+        <div style="background-color: #090d16;" class="border border-gray-800 rounded-2xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-gray-800 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+                        <i class="fas fa-headset text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold text-white">Registrar Nuevo Ticket de Soporte</h1>
+                        <p class="text-xs text-gray-400">Unidad de Estadística e Informática · HRDAC Pasco</p>
+                    </div>
+                </div>
+                <a href="/" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Volver al Inicio</span>
+                </a>
+            </div>
+
+            <!-- Formulario -->
+            <form id="form-public-ticket" onsubmit="enviarTicketPublico(event)" class="space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">DNI *</label>
+                        <input type="text" id="pub-dni" maxlength="15" required placeholder="Ej. 45678912" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nombre Completo</label>
+                        <input type="text" id="pub-nombre" placeholder="Ej. Lic. Ana Pérez" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Área / Servicio *</label>
+                        <input type="text" id="pub-area" required placeholder="Ej. Caja, Admisión" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">WhatsApp</label>
+                        <input type="text" id="pub-wsp" maxlength="15" placeholder="Ej. 935982675" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Sistema / Opción *</label>
+                        <select id="pub-categoria" required onchange="aplicarPrioridadPublica()" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                            <option value="">Cargando opciones...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Prioridad</label>
+                        <select id="pub-prioridad" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                            <option value="ALTA">ALTA</option>
+                            <option value="MEDIA" selected>MEDIA</option>
+                            <option value="BAJA">BAJA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">RustDesk ID (Opcional)</label>
+                        <input type="text" id="pub-rustdesk-id" placeholder="Ej. 142589630" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Clave Temporal RustDesk</label>
+                        <input type="text" id="pub-rustdesk-pass" placeholder="Ej. 8492" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Asunto *</label>
+                    <input type="text" id="pub-asunto" required placeholder="Ej. No abre SisGalenPlus o no imprime" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Descripción detallada *</label>
+                    <textarea id="pub-descripcion" rows="3" required placeholder="Describe brevemente qué ocurre..." class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+
+                <button type="submit" id="btn-enviar-pub" class="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Enviar Solicitud de Soporte</span>
+                </button>
+            </form>
+
+            <!-- Comprobante / Voucher imprimible (PDF pequeño) -->
+            <div id="voucher-ticket" class="hidden mt-4 p-5 rounded-xl bg-white text-gray-900 border border-dashed border-gray-400 max-w-sm mx-auto text-xs space-y-2">
+                <div class="text-center border-b border-dashed border-gray-400 pb-2">
+                    <div class="font-bold text-sm">SOPORTE TÉCNICO UEI - HRDAC</div>
+                    <div class="text-[11px] text-gray-600">Constancia de Ticket de Atención</div>
+                </div>
+                <div class="text-center py-2">
+                    <div class="text-[10px] uppercase text-gray-500 font-bold">Número de Ticket</div>
+                    <div id="v-codigo" class="text-2xl font-mono font-bold tracking-wider"></div>
+                </div>
+                <div class="space-y-1 text-[11px] border-t border-b border-dashed border-gray-400 py-2">
+                    <div><b>Fecha:</b> <span id="v-fecha"></span></div>
+                    <div><b>Solicitante:</b> <span id="v-nombre"></span></div>
+                    <div><b>Área:</b> <span id="v-area"></span></div>
+                    <div><b>Sistema:</b> <span id="v-categoria"></span></div>
+                    <div><b>Asunto:</b> <span id="v-asunto"></span></div>
+                </div>
+                <p class="text-[10px] text-center text-gray-600">
+                    Guarda este número para consultar el estado en la pantalla principal.
+                </p>
+                <div class="no-print flex flex-col gap-2 pt-2">
+                    <button type="button" onclick="window.print()" class="w-full py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-lg font-bold flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fas fa-print"></i>
+                        <span>Imprimir / Guardar PDF</span>
+                    </button>
+                    <button type="button" onclick="nuevoTicketDesdeVoucher()" class="w-full py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-semibold cursor-pointer">
+                        Registrar otro ticket
+                    </button>
+                    <a href="/" class="w-full py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-semibold text-center">
+                        Ir al Inicio y Consultar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-gray-500 text-center py-3 text-xs">
+        Desarrollado por: <span class="text-amber-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | CIP <span class="text-gray-300 font-mono">381913</span>
+    </footer>
+
+    <script src="/public/js/solicitar_soporte.js"></script>
+</body>
+</html>

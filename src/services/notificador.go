@@ -258,3 +258,33 @@ func escapeHTML(s string) string {
 	)
 	return r.Replace(s)
 }
+
+func (n *Notificador) EnviarPruebaTexto(chatID, correo, texto string) (string, string) {
+	if strings.TrimSpace(texto) == "" {
+		texto = "Prueba de envio directo desde Soporte UEI"
+	}
+
+	var resTG, resMail string
+
+	if strings.TrimSpace(chatID) != "" {
+		if err := n.enviarTelegram(strings.TrimSpace(chatID), escapeHTML(texto)); err != nil {
+			resTG = err.Error()
+		} else {
+			resTG = "OK"
+		}
+	} else {
+		resTG = "Sin chat_id"
+	}
+
+	if strings.TrimSpace(correo) != "" {
+		if err := n.enviarGmail(strings.TrimSpace(correo), "Prueba Soporte UEI", texto); err != nil {
+			resMail = err.Error()
+		} else {
+			resMail = "OK"
+		}
+	} else {
+		resMail = "Sin correo"
+	}
+
+	return resTG, resMail
+}
