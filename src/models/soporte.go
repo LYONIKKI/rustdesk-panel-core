@@ -35,26 +35,30 @@ type UsuarioSoporte struct {
 }
 
 type TicketSoporte struct {
-	ID                int    `json:"id"`
-	CodigoTicket      string `json:"codigo_ticket"`
-	SolicitanteDNI    string `json:"solicitante_dni"`
-	SolicitanteNombre string `json:"solicitante_nombre"`
-	AreaServicio      string `json:"area_servicio"`
-	CategoriaID       int    `json:"categoria_id"`
-	CategoriaNombre   string `json:"categoria_nombre"`
-	RustDeskID        string `json:"rustdesk_id"`
-	RustDeskPassTemp  string `json:"rustdesk_pass_temp"`
-	Prioridad         string `json:"prioridad"`
-	Asunto            string `json:"asunto"`
-	Descripcion       string `json:"descripcion"`
-	Estado            string `json:"estado"`
-	AsignadoUserID    int    `json:"asignado_user_id"`
-	AsignadoNombre    string `json:"asignado_nombre"`
-	SolucionDetalle   string `json:"solucion_detalle"`
-	CreatedAt         string `json:"created_at"`
-	AttendedAt        string `json:"attended_at"`
-	ClosedAt          string `json:"closed_at"`
-	SolicitanteWsp    string `json:"solicitante_wsp"`
+	ID                   int    `json:"id"`
+	CodigoTicket         string `json:"codigo_ticket"`
+	SolicitanteDNI       string `json:"solicitante_dni"`
+	SolicitanteNombre    string `json:"solicitante_nombre"`
+	AreaServicio         string `json:"area_servicio"`
+	CategoriaID          int    `json:"categoria_id"`
+	CategoriaNombre      string `json:"categoria_nombre"`
+	RustDeskID           string `json:"rustdesk_id"`
+	RustDeskPassTemp     string `json:"rustdesk_pass_temp"`
+	Prioridad            string `json:"prioridad"`
+	Asunto               string `json:"asunto"`
+	Descripcion          string `json:"descripcion"`
+	Estado               string `json:"estado"`
+	AsignadoUserID       int    `json:"asignado_user_id"`
+	AsignadoNombre       string `json:"asignado_nombre"`
+	SolucionDetalle      string `json:"solucion_detalle"`
+	CreatedAt            string `json:"created_at"`
+	AttendedAt           string `json:"attended_at"`
+	ClosedAt             string `json:"closed_at"`
+	SolicitanteWsp       string `json:"solicitante_wsp"`
+	EquipoID             int    `json:"equipo_id"`
+	EquipoReferencia     string `json:"equipo_referencia"`
+	EstadoEquipo         string `json:"estado_equipo"`
+	RecomendacionSoporte string `json:"recomendacion_soporte"`
 }
 
 type TicketHistorialItem struct {

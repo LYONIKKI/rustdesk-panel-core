@@ -44,7 +44,7 @@ func main() {
 	)
 	adminSoporteCtrl := controllers.NewAdminSoporteController(appState.DB)
 	soporteCtrl := controllers.NewSoporteController(appState.DB, notificador)
-
+	inventarioSoporteCtrl := controllers.NewInventarioSoporteController(appState.DB)
 	// Portal público principal (pantalla dividida: usuario + login soporte)
 	app.Get("/", soporteCtrl.VistaPortalPublico)
 	app.Get("/solicitar-soporte", soporteCtrl.VistaSolicitarSoporte)
@@ -86,6 +86,8 @@ func main() {
 	soporteAPI.Put("/tickets/:id/estado", soporteCtrl.ActualizarEstadoTicket)
 	soporteAPI.Get("/tickets/:id/historial", soporteCtrl.HistorialTicket)
 	soporteAPI.Post("/probar-envio", soporteCtrl.ProbarEnvio)
+	soporteAPI.Get("/equipos-autocompletar", inventarioSoporteCtrl.AutocompletarEquipos)
+	soporteAPI.Put("/tickets/:id/diagnostico", inventarioSoporteCtrl.GuardarDiagnosticoEquipo)
 
 	// API de administración de categorías, usuarios y asignaciones
 	adminAPI := api.Group("/admin", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))

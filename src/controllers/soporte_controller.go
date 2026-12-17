@@ -79,8 +79,12 @@ func (sc *SoporteController) ListarTickets(c *fiber.Ctx) error {
 		       COALESCE(t.solucion_detalle, ''),
 		       TO_CHAR(t.created_at, 'YYYY-MM-DD HH24:MI'),
 		       COALESCE(TO_CHAR(t.attended_at, 'YYYY-MM-DD HH24:MI'), ''),
-		       COALESCE(TO_CHAR(t.closed_at, 'YYYY-MM-DD HH24:MI'), '')
-		FROM public.soporte_tickets t
+		       COALESCE(TO_CHAR(t.closed_at, 'YYYY-MM-DD HH24:MI'), ''),
+			   COALESCE(t.equipo_id, 0),
+		       COALESCE(t.equipo_referencia, ''),
+		       COALESCE(t.estado_equipo, ''),
+		       COALESCE(t.recomendacion_soporte, '')		
+	    FROM public.soporte_tickets t
 		LEFT JOIN public.soporte_categorias cat ON cat.id = t.categoria_id
 		LEFT JOIN public.rustdesk_users u ON u.id = t.asignado_user_id
 		WHERE 1=1
@@ -141,6 +145,10 @@ func (sc *SoporteController) ListarTickets(c *fiber.Ctx) error {
 			&t.CreatedAt,
 			&t.AttendedAt,
 			&t.ClosedAt,
+			&t.EquipoID,
+			&t.EquipoReferencia,
+			&t.EstadoEquipo,
+			&t.RecomendacionSoporte,
 		); err == nil {
 			tickets = append(tickets, t)
 		}
