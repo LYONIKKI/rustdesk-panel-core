@@ -45,6 +45,7 @@ func main() {
 	adminSoporteCtrl := controllers.NewAdminSoporteController(appState.DB)
 	soporteCtrl := controllers.NewSoporteController(appState.DB, notificador)
 	inventarioSoporteCtrl := controllers.NewInventarioSoporteController(appState.DB)
+	otrosEquiposCtrl := controllers.NewOtrosEquiposController(appState.DB)
 	// Portal público principal (pantalla dividida: usuario + login soporte)
 	app.Get("/", soporteCtrl.VistaPortalPublico)
 	app.Get("/solicitar-soporte", soporteCtrl.VistaSolicitarSoporte)
@@ -65,7 +66,7 @@ func main() {
 	protected.Get("/escucha", escuchaCtrl.VistaEscucha)
 	protected.Get("/soporte", soporteCtrl.VistaSoporte)
 	protected.Get("/soporte/seguimiento", soporteCtrl.VistaSeguimiento)
-
+	protected.Get("/otros-equipos", otrosEquiposCtrl.VistaOtrosEquipos)
 	// Vistas de administración (SUPERADMIN y ADMIN)
 	adminViews := protected.Group("/", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"))
 	adminViews.Get("/categorias", adminSoporteCtrl.VistaCategorias)
@@ -101,6 +102,11 @@ func main() {
 	adminAPI.Put("/usuarios/:id", adminSoporteCtrl.EditarUsuario)
 	adminAPI.Delete("/usuarios/:id", adminSoporteCtrl.EliminarUsuario)
 	adminAPI.Put("/usuarios/:id/asignaciones", adminSoporteCtrl.GuardarAsignacionesUsuario)
+
+	api.Get("/otros-equipos", otrosEquiposCtrl.ListarOtrosEquipos)
+	api.Post("/otros-equipos", otrosEquiposCtrl.CrearOtroEquipo)
+	api.Put("/otros-equipos/:id", otrosEquiposCtrl.EditarOtroEquipo)
+	api.Delete("/otros-equipos/:id", authCtrl.MiddlewareRol("SUPERADMIN", "ADMIN"), otrosEquiposCtrl.EliminarOtroEquipo)
 
 	port := getEnv("PORT", "3011")
 	log.Printf("🚀 Servidor RustDesk Panel corriendo en el puerto %s...", port)

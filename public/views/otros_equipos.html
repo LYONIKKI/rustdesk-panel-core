@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI Sistemas | Otros Equipos</title>
+    <link rel="stylesheet" href="/public/css/tailwind.min.css">
+    <link rel="stylesheet" href="/public/css/all.min.css">
+    <script src="/public/js/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen flex">
+
+    {{ template "layouts/sidebar" . }}
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-16 border-b border-gray-800 px-8 flex flex-wrap justify-between items-center gap-3 shrink-0" style="background-color: #090d16;">
+            <div>
+                <h1 class="text-lg font-bold text-white">Otros Equipos (Impresoras, Escáneres, Red)</h1>
+                <p class="text-xs text-gray-400">Inventario complementario disponible en el autocompletado de soporte</p>
+            </div>
+            <button onclick="abrirModalOtroEquipo()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow cursor-pointer">
+                <i class="fas fa-plus"></i>
+                <span>Agregar Equipo</span>
+            </button>
+        </header>
+
+        <main class="p-6 flex-1 overflow-y-auto space-y-4">
+            <div style="background-color: #090d16;" class="border border-gray-800 rounded-xl shadow-xl overflow-hidden">
+                <div class="p-4 border-b border-gray-800 flex flex-wrap gap-3 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fas fa-print text-amber-400"></i>
+                            <span>Equipos Complementarios</span>
+                        </h3>
+                        <span id="badge-total-otros" class="text-[10px] font-bold bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded-full font-mono">
+                            Total: 0
+                        </span>
+                    </div>
+
+                    <div class="relative w-full sm:w-72">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                        <input type="text" id="buscar-otro-equipo" oninput="renderizarOtrosEquipos()" placeholder="Buscar tipo, nombre, área, serie o IP..." class="w-full pl-8 pr-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 border-b border-gray-800 font-bold uppercase tracking-wider text-[10px]">
+                                <th class="p-3">Tipo</th>
+                                <th class="p-3">Equipo / Área</th>
+                                <th class="p-3">Marca / Modelo</th>
+                                <th class="p-3">Serie / Código</th>
+                                <th class="p-3">IP</th>
+                                <th class="p-3 text-center">Estado</th>
+                                <th class="p-3">Actualizado</th>
+                                <th class="p-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-otros-equipos-body" class="divide-y divide-gray-800">
+                            <tr>
+                                <td colspan="8" class="p-8 text-center text-gray-500">Cargando equipos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer style="background-color: #090d16;" class="text-gray-400 text-center py-3 text-xs border-t border-gray-800 mt-auto">
+            Desarrollado por: <span class="text-yellow-400 font-semibold">Ing. ANHGELO SMITH VEGA POMA</span> | TODOS LOS DERECHOS RESERVADOS | CIP <span class="text-gray-200 font-mono">381913</span>
+        </footer>
+    </div>
+
+    <!-- Modal Crear / Editar -->
+    <div id="modal-otro-equipo" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+        <div style="background-color: #0d1320;" class="border border-gray-700 rounded-xl w-full max-w-xl p-6 shadow-2xl text-xs">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-4">
+                <h3 id="titulo-modal-otro" class="text-sm font-bold text-white">Registrar Otro Equipo</h3>
+                <button onclick="cerrarModalOtroEquipo()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+
+            <form id="form-otro-equipo" onsubmit="guardarOtroEquipo(event)" class="space-y-3">
+                <input type="hidden" id="oe-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Tipo *</label>
+                        <select id="oe-tipo" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                            <option value="IMPRESORA">IMPRESORA</option>
+                            <option value="ESCANER">ESCÁNER</option>
+                            <option value="RED">SWITCH / AP / RED</option>
+                            <option value="OTRO">OTRO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Estado</label>
+                        <select id="oe-estado" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                            <option value="OPERATIVO">OPERATIVO</option>
+                            <option value="EN_OBSERVACION">EN OBSERVACIÓN</option>
+                            <option value="REQUIERE_CAMBIO">REQUIERE CAMBIO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Nombre del Equipo *</label>
+                        <input type="text" id="oe-nombre" required placeholder="Ej. Epson EcoTank L3250" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Área / Servicio</label>
+                        <input type="text" id="oe-area" placeholder="Ej. Farmacia, Admisión" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Marca / Modelo</label>
+                        <input type="text" id="oe-marca" placeholder="Ej. HP LaserJet" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Serie / Código</label>
+                        <input type="text" id="oe-serie" placeholder="Ej. PAT-0042" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Dirección IP</label>
+                        <input type="text" id="oe-ip" placeholder="Ej. 172.16.10.85" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-400 uppercase mb-1 text-[10px]">Observación</label>
+                    <input type="text" id="oe-obs" placeholder="Ej. Requiere tóner o cambio de rodillo" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="cerrarModalOtroEquipo()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-semibold cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg cursor-pointer">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/otros_equipos.js"></script>
+</body>
+</html>
