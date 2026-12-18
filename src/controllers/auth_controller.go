@@ -10,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/session"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthController struct {
@@ -120,10 +121,19 @@ func (ac *AuthController) Login(c *fiber.Ctx) error {
 		return c.Status(401).JSON(fiber.Map{"status": "error", "message": "Credenciales incorrectas"})
 	}
 
-	inputHash := hashSHA256(req.Password)
-	a := []byte(strings.ToLower(strings.TrimSpace(storedHash)))
-	b := []byte(strings.ToLower(inputHash))
-	if len(a) != len(b) || subtle.ConstantTimeCompare(a, b) != 1 {
+	storedTrim := strings.TrimSpace(storedHash)
+	passwordOK := false
+
+	if strings.HasPrefix(storedTrim, "$2a$") || strings.HasPrefix(storedTrim, "$2b$") || strings.HasPrefix(storedTrim, "$2y$") {
+		passwordOK = bcrypt.CompareHashAndPassword([]byte(storedTrim), []byte(req.Password)) == nil
+	} else {
+		inputHash := hashSHA256(req.Password)
+		a := []byte(strings.ToLower(storedTrim))
+		b := []byte(strings.ToLower(inputHash))
+		passwordOK = len(a) == len(b) && subtle.ConstantTimeCompare(a, b) == 1
+	}
+
+	if !passwordOK {
 		return c.Status(401).JSON(fiber.Map{"status": "error", "message": "Credenciales incorrectas"})
 	}
 

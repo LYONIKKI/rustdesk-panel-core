@@ -1,12 +1,13 @@
 package controllers
 
 import (
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"rustdesk_panel/src/models"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type AdminSoporteController struct {
@@ -15,6 +16,11 @@ type AdminSoporteController struct {
 
 func NewAdminSoporteController(db *sql.DB) *AdminSoporteController {
 	return &AdminSoporteController{DB: db}
+}
+
+func hashPasswordSHA256(plain string) string {
+	sum := sha256.Sum256([]byte(plain))
+	return hex.EncodeToString(sum[:])
 }
 
 // ============================================================================
@@ -220,7 +226,6 @@ func (ac *AdminSoporteController) ListarUsuarios(c *fiber.Ctx) error {
 		}
 	}
 
-	// Cargar asignaciones por usuario
 	asigRows, err := ac.DB.Query(`
 		SELECT a.user_id,
 		       c.id,
@@ -282,20 +287,17 @@ func (ac *AdminSoporteController) CrearUsuario(c *fiber.Ctx) error {
 		rol = "SOPORTE"
 	}
 
-	hash, err := bcrypt.GenerateFromPassword([]byte(strings.TrimSpace(req.Password)), bcrypt.DefaultCost)
-	if err != nil {
-		return c.Status(500).JSON(fiber.Map{"status": "error", "message": "Error al encriptar contraseña"})
-	}
+	hash := hashPasswordSHA256(strings.TrimSpace(req.Password))
 
 	var userID int
-	err = ac.DB.QueryRow(`
+	err := ac.DB.QueryRow(`
 		INSERT INTO public.rustdesk_users
 			(username, password_hash, nombre_completo, cargo, dni, celular, correo, telefono_wsp, rol, activo)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING id
 	`,
 		strings.TrimSpace(req.Username),
-		string(hash),
+		hash,
 		strings.TrimSpace(req.NombreCompleto),
 		strings.TrimSpace(req.Cargo),
 		strings.TrimSpace(req.DNI),
@@ -343,10 +345,7 @@ func (ac *AdminSoporteController) EditarUsuario(c *fiber.Ctx) error {
 	}
 
 	if strings.TrimSpace(req.Password) != "" {
-		hash, err := bcrypt.GenerateFromPassword([]byte(strings.TrimSpace(req.Password)), bcrypt.DefaultCost)
-		if err != nil {
-			return c.Status(500).JSON(fiber.Map{"status": "error", "message": "Error al encriptar contraseña"})
-		}
+		hash := hashPasswordSHA256(strings.TrimSpace(req.Password))
 		_, err = ac.DB.Exec(`
 			UPDATE public.rustdesk_users
 			SET nombre_completo = $1,
@@ -360,16 +359,16 @@ func (ac *AdminSoporteController) EditarUsuario(c *fiber.Ctx) error {
 			    password_hash = $9
 			WHERE id = $10
 		`,
-			strings.TrimSpace(req.NombreCompleto), // $1
-			strings.TrimSpace(req.Cargo),          // $2
-			strings.TrimSpace(req.DNI),            // $3
-			strings.TrimSpace(req.Celular),        // $4
-			strings.TrimSpace(req.Correo),         // $5
-			strings.TrimSpace(req.TelegramChatID), // $6
-			rol,                                   // $7
-			req.Activo,                            // $8
-			string(hash),                          // $9
-			id,                                    // $10
+			strings.TrimSpace(req.NombreCompleto),
+			strings.TrimSpace(req.Cargo),
+			strings.TrimSpace(req.DNI),
+			strings.TrimSpace(req.Celular),
+			strings.TrimSpace(req.Correo),
+			strings.TrimSpace(req.TelegramChatID),
+			rol,
+			req.Activo,
+			hash,
+			id,
 		)
 		if err != nil {
 			return c.Status(500).JSON(fiber.Map{"status": "error", "message": err.Error()})
@@ -387,15 +386,15 @@ func (ac *AdminSoporteController) EditarUsuario(c *fiber.Ctx) error {
 			    activo = $8
 			WHERE id = $9
 		`,
-			strings.TrimSpace(req.NombreCompleto), // $1
-			strings.TrimSpace(req.Cargo),          // $2
-			strings.TrimSpace(req.DNI),            // $3
-			strings.TrimSpace(req.Celular),        // $4
-			strings.TrimSpace(req.Correo),         // $5
-			strings.TrimSpace(req.TelegramChatID), // $6
-			rol,                                   // $7
-			req.Activo,                            // $8
-			id,                                    // $9
+			strings.TrimSpace(req.NombreCompleto),
+			strings.TrimSpace(req.Cargo),
+			strings.TrimSpace(req.DNI),
+			strings.TrimSpace(req.Celular),
+			strings.TrimSpace(req.Correo),
+			strings.TrimSpace(req.TelegramChatID),
+			rol,
+			req.Activo,
+			id,
 		)
 		if err != nil {
 			return c.Status(500).JSON(fiber.Map{"status": "error", "message": err.Error()})
